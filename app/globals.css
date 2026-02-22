@@ -1,26 +1,99 @@
-@import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  background: #f4f6f8;
+  margin: 0;
+  transition: 0.3s ease;
+}
+
+body.dark {
+  background: #111;
+  color: #eee;
+}
+
+.container {
+  max-width: 720px;
+  margin: 60px auto;
+  background: white;
+  padding: 40px;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  transition: 0.3s ease;
+}
+
+body.dark .container {
+  background: #1c1c1c;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1 {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+h3 {
+  margin-top: 25px;
+}
+
+label {
+  display: block;
+  font-weight: 500;
+  margin-top: 15px;
+  margin-bottom: 6px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  transition: 0.3s ease;
+}
+
+body.dark input {
+  background: #2a2a2a;
+  border: 1px solid #444;
+  color: #fff;
+}
+
+input:focus {
+  outline: none;
+  border-color: #555;
+}
+
+button {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.themeBtn {
+  background: #ddd;
+}
+
+body.dark .themeBtn {
+  background: #333;
+  color: #fff;
+}
+
+.generateBtn {
+  margin-top: 20px;
+  background: #111;
+  color: white;
+  width: 100%;
+  font-size: 14px;
+}
+
+body.dark .generateBtn {
+  background: #eee;
+  color: #111;
 }

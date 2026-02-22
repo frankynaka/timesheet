@@ -1,65 +1,105 @@
-import Image from "next/image";
+"use client"
+
+import { useState, useEffect } from "react"
 
 export default function Home() {
+  const today = new Date()
+
+  const [year, setYear] = useState(today.getFullYear().toString())
+  const [month, setMonth] = useState((today.getMonth() + 1).toString())
+  const [names, setNames] = useState<string[]>(["", "", "", "", ""])
+  const [dark, setDark] = useState(false)
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("theme")
+    if (savedTheme === "dark") {
+      setDark(true)
+      document.body.classList.add("dark")
+    }
+  }, [])
+
+  const toggleTheme = () => {
+    const newTheme = !dark
+    setDark(newTheme)
+
+    if (newTheme) {
+      document.body.classList.add("dark")
+      localStorage.setItem("theme", "dark")
+    } else {
+      document.body.classList.remove("dark")
+      localStorage.setItem("theme", "light")
+    }
+  }
+
+  const handleGenerate = async () => {
+    const filtered = names.filter(n => n.trim() !== "")
+
+    if (!year || !month || filtered.length === 0) {
+      alert("Please enter at least one employee name.")
+      return
+    }
+
+    const res = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        year,
+        month,
+        names: filtered
+      })
+    })
+
+    const data = await res.json()
+
+    data.files.forEach((file: any) => {
+      const link = document.createElement("a")
+      link.href = file.url
+      link.download = file.filename
+      link.click()
+    })
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="container">
+      <div className="header">
+        <h1>HUIBOSI Timesheet Generation App</h1>
+        <button className="themeBtn" onClick={toggleTheme}>
+          {dark ? "Light Mode" : "Dark Mode"}
+        </button>
+      </div>
+
+      <label>Year</label>
+      <input
+        type="number"
+        value={year}
+        onChange={e => setYear(e.target.value)}
+      />
+
+      <label>Month</label>
+      <input
+        type="number"
+        value={month}
+        onChange={e => setMonth(e.target.value)}
+      />
+
+      <h3>Employee Names</h3>
+
+      {names.map((name, i) => (
+        <input
+          key={i}
+          placeholder={`Employee ${i + 1}`}
+          value={name}
+          onChange={e => {
+            const arr = [...names]
+            arr[i] = e.target.value
+            setNames(arr)
+          }}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      ))}
+
+      <button className="generateBtn" onClick={handleGenerate}>
+        Generate Timesheets
+      </button>
     </div>
-  );
+  )
 }
